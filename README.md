@@ -120,3 +120,4 @@ flash-sale/
 - Rate limiting per IP and per user.
 - WAF and bot detection.
 - Waiting room with signed entry tokens.
+# bookipi-flash-sale
