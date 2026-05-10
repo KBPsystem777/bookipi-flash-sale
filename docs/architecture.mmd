@@ -1,0 +1,7 @@
+flowchart TD
+  Client["React SPA<br/>Vite + TypeScript"] -->|HTTPS JSON| API["Fastify API Server<br/>stateless routes"]
+  API -->|EVALSHA reserve.lua| Redis["Redis<br/>stock counter<br/>users set<br/>sale config"]
+  API -->|enqueue successful reserve| Queue["BullMQ<br/>Redis backed queue"]
+  Queue --> Worker["Order Worker"]
+  Worker --> Postgres["PostgreSQL<br/>orders<br/>sale_config<br/>audit_log"]
+  API -->|status and user state| Redis
