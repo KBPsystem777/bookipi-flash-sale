@@ -1,11 +1,31 @@
 import { useEffect, useMemo, useState } from 'react';
 import { AlertCircle, CheckCircle2, ShieldCheck } from 'lucide-react';
-import { getSaleStatus, getUserStatus, purchase, type PurchaseFailure, type PurchaseSuccess, type SaleStatus as SaleStatusModel } from './api/client';
+import {
+  getSaleStatus,
+  getUserStatus,
+  purchase,
+  type PurchaseFailure,
+  type PurchaseSuccess,
+  type SaleStatus as SaleStatusModel
+} from './api/client';
 import { BuyButton } from './components/BuyButton';
 import { SaleStatus } from './components/SaleStatus';
+import { DynamicBackground } from './components/DynamicBackground';
 
 type Result = PurchaseSuccess | PurchaseFailure | null;
 
+/**
+ * Flash Sale UI.
+ *
+ * Three pieces of state drive the screen:
+ *   - `status`         The latest sale snapshot from /api/sale/status, polled every 2s.
+ *   - `hasPurchased`   Whether the entered userId already owns an item (debounced lookup).
+ *   - `result`         The outcome of the most recent purchase attempt.
+ *
+ * The status poll is intentionally light (one GET per 2s) — the source of
+ * truth lives on the server. The optimistic update in handlePurchase() just
+ * keeps the UI responsive between polls.
+ */
 export function App() {
   const [status, setStatus] = useState<SaleStatusModel | null>(null);
   const [statusError, setStatusError] = useState<string | null>(null);
@@ -15,6 +35,8 @@ export function App() {
   const [result, setResult] = useState<Result>(null);
   const [submitting, setSubmitting] = useState(false);
 
+  // Poll the sale status every 2 seconds. The `alive` flag guards against
+  // setState on an unmounted component if a fetch resolves after cleanup.
   useEffect(() => {
     let alive = true;
     const load = async () => {
@@ -70,6 +92,10 @@ export function App() {
     return null;
   }, [hasPurchased, status, userId]);
 
+  // On success the response carries the authoritative remaining stock from
+  // Redis; we splice it into local state for an immediate UI update instead
+  // of waiting for the next 2s poll. On failure the API returns a typed
+  // PurchaseFailure body which we render verbatim.
   async function handlePurchase() {
     setSubmitting(true);
     setResult(null);
@@ -94,41 +120,43 @@ export function App() {
   }
 
   return (
-    <main className="shell">
-      <section className="intro">
-        <div>
-          <p className="eyebrow">Redis Lua hot path</p>
-          <h1>Flash Sale Control Room</h1>
-          <p className="lede">Atomic reservations, one purchase per user, and async durable order persistence.</p>
-        </div>
-        <div className="trust-badge" aria-label="System guarantee">
-          <ShieldCheck size={18} />
-          No oversell path
-        </div>
-      </section>
-
-      <SaleStatus status={status} loading={loadingStatus} error={statusError} />
-
-      <section className="purchase-layout">
-        <div className="panel purchase-panel">
-          <label htmlFor="userId">User ID</label>
-          <div className="purchase-row">
-            <input
-              id="userId"
-              value={userId}
-              maxLength={128}
-              onChange={(event) => setUserId(event.target.value)}
-              placeholder="user_123"
-              autoComplete="off"
-            />
-            <BuyButton disabled={Boolean(disabledReason)} loading={submitting} onClick={handlePurchase} />
+    <>
+      <DynamicBackground />
+      <main className="shell">
+        <section className="intro">
+          <div>
+            <h1>Flash Sale Control Room</h1>
+            <p className="lede">Atomic reservations, one purchase per user, and async durable order persistence.</p>
           </div>
-          <p className="helper">{disabledReason ?? 'Ready to reserve against the live stock counter.'}</p>
-        </div>
+          <div className="trust-badge" aria-label="System guarantee">
+            <ShieldCheck size={18} />
+            No oversell path
+          </div>
+        </section>
 
-        <ResultPanel result={result} />
-      </section>
-    </main>
+        <SaleStatus status={status} loading={loadingStatus} error={statusError} />
+
+        <section className="purchase-layout">
+          <div className="panel purchase-panel">
+            <label htmlFor="userId">User ID</label>
+            <div className="purchase-row">
+              <input
+                id="userId"
+                value={userId}
+                maxLength={128}
+                onChange={(event) => setUserId(event.target.value)}
+                placeholder="user_123"
+                autoComplete="off"
+              />
+              <BuyButton disabled={Boolean(disabledReason)} loading={submitting} onClick={handlePurchase} />
+            </div>
+            <p className="helper">{disabledReason ?? 'Ready to reserve against the live stock counter.'}</p>
+          </div>
+
+          <ResultPanel result={result} />
+        </section>
+      </main>
+    </>
   );
 }
 

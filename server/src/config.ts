@@ -1,6 +1,20 @@
 import 'dotenv/config';
 import { z } from 'zod';
 
+/**
+ * Environment configuration.
+ *
+ * Zod validates and coerces process.env once at startup so the rest of the
+ * code can rely on a fully-typed AppConfig and never re-parse strings.
+ * Every variable has a development-friendly default so the demo runs with
+ * `pnpm dev` and no .env file at all.
+ *
+ *   SALE_INITIAL_STOCK            How many units exist for this sale.
+ *   SALE_START_OFFSET_SECONDS     Offset from boot time when the sale opens.
+ *                                 Negative values mean "already started", useful
+ *                                 for the demo where you want to buy immediately.
+ *   SALE_DURATION_SECONDS         How long the sale window stays open.
+ */
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().positive().default(3000),

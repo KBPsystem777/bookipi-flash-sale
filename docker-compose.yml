@@ -1,13 +1,13 @@
 services:
   redis:
     image: redis:7-alpine
-    command: ["redis-server", "--appendonly", "yes"]
+    command: ['redis-server', '--appendonly', 'yes']
     ports:
-      - "6379:6379"
+      - '6379:6379'
     volumes:
       - redis_data:/data
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
+      test: ['CMD', 'redis-cli', 'ping']
       interval: 5s
       timeout: 3s
       retries: 20
@@ -19,11 +19,11 @@ services:
       POSTGRES_PASSWORD: flash
       POSTGRES_DB: flash_sale
     ports:
-      - "5432:5432"
+      - '5432:5432'
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U flash -d flash_sale"]
+      test: ['CMD-SHELL', 'pg_isready -U flash -d flash_sale']
       interval: 5s
       timeout: 3s
       retries: 20

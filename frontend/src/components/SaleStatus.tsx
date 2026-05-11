@@ -29,7 +29,12 @@ export function SaleStatus({ status, loading, error }: Props) {
 
   return (
     <section className="panel status-grid" aria-label="Sale status">
-      <Metric icon={<Activity size={18} />} label="State" value={status?.active ? 'Live' : 'Closed'} tone={status?.active ? 'good' : 'muted'} />
+      <Metric
+        icon={<Activity size={18} />}
+        label="State"
+        value={status?.active ? 'Live' : 'Closed'}
+        tone={status?.active ? 'good' : 'muted'}
+      />
       <Metric icon={<ShoppingBag size={18} />} label="Remaining" value={status?.stock ?? 0} />
       <Metric icon={<PackageCheck size={18} />} label="Reserved" value={status?.purchasedCount ?? 0} />
       <Metric icon={<Clock size={18} />} label="Window" value={formatWindow(status)} />
@@ -37,7 +42,17 @@ export function SaleStatus({ status, loading, error }: Props) {
   );
 }
 
-function Metric({ icon, label, value, tone }: { icon: React.ReactNode; label: string; value: React.ReactNode; tone?: 'good' | 'muted' }) {
+function Metric({
+  icon,
+  label,
+  value,
+  tone
+}: {
+  icon: React.ReactNode;
+  label: string;
+  value: React.ReactNode;
+  tone?: 'good' | 'muted';
+}) {
   return (
     <div className={`metric ${tone ?? ''}`}>
       <div className="metric-icon" aria-hidden="true">
